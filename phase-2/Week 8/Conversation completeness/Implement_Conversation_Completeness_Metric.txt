@@ -1,0 +1,57 @@
+Implement Conversation Completeness Metric
+
+Objective
+Add a new evaluation metric named "Conversation Completeness" using the same pattern already used by the existing metrics.
+Do not redesign existing endpoints, request/response structure, or architecture.
+
+Metric Name
+Conversation Completeness
+
+Metric Purpose
+Evaluates whether the generated answer adequately addresses the user's question, including all relevant aspects, requested information, and necessary details.
+The metric should identify incomplete, partially answered, or unanswered parts of the user's question by comparing the user question (query) with the generated answer (output).
+
+Requirements
+- Register "Conversation Completeness" alongside the existing supported metrics.
+- Require both the user question (query) and the generated answer (output) when evaluating Conversation Completeness.
+- Evaluate whether the generated answer addresses all relevant requirements and expectations expressed in the user's question.
+- Identify missing information, unanswered parts, and partially addressed requirements.
+- Do not penalize concise answers when they adequately address the user's question.
+- Do not penalize the answer for omitting information that was not requested or is not relevant to the question.
+- Support evaluating Conversation Completeness individually, as part of a multi-metric list, or when running all metrics.
+- Include Conversation Completeness in the available metrics info along with its required fields and a sample request.
+- Ensure all existing evaluation flows (direct evaluation, LLM evaluation, and RAG evaluation) pass the question and generated answer so Conversation Completeness works consistently across all of them.
+- Ensure the metric returns a normalized score between 0.0 and 1.0.
+
+Score Interpretation (Higher is Better: 0.0 = Incomplete, 1.0 = Fully Complete)
+0.00 - 0.20: Highly Incomplete
+0.21 - 0.40: Significantly Incomplete
+0.41 - 0.60: Partially Complete
+0.61 - 0.80: Mostly Complete
+0.81 - 1.00: Fully Complete
+
+Sample Test Cases
+
+Low Completeness Example:
+Question: What are the advantages and disadvantages of using cloud computing?
+Generated Answer: Cloud computing provides scalability, flexibility, and reduced infrastructure costs.
+Expected Result: Low Completeness (score near 0.3)
+Reason: The answer mentions advantages but does not address the disadvantages requested in the question.
+
+High Completeness Example:
+Question: What are the advantages and disadvantages of using cloud computing?
+Generated Answer: Advantages of cloud computing include scalability, flexibility, reduced infrastructure costs, and easier access to computing resources. Disadvantages include dependency on internet connectivity, potential security and privacy risks, vendor lock-in, and ongoing subscription costs.
+Expected Result: High Completeness (score near 1.0)
+Reason: The answer addresses both advantages and disadvantages requested in the question.
+
+Concise but Complete Example:
+Question: What is the capital of France?
+Generated Answer: Paris.
+Expected Result: High Completeness (score near 1.0)
+Reason: The answer directly and completely addresses the question despite being concise.
+
+Partially Answered Multi-Part Question:
+Question: Explain the differences between functional testing, performance testing, and security testing.
+Generated Answer: Functional testing verifies whether an application behaves according to its requirements. Performance testing evaluates application speed and stability under workload.
+Expected Result: Medium Completeness (score near 0.6)
+Reason: The answer addresses functional and performance testing but does not explain security testing.
